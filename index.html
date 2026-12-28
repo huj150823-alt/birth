@@ -13,13 +13,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f6d365 100%);
       background-size: 200% 200%;
       animation: gradientBG 10s ease infinite;
-      height: 100dvh;
-      overflow: hidden;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -34,11 +38,14 @@
     }
 
     #particles {
-      position: absolute;
-      inset: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       overflow: hidden;
-      z-index: 1;
+      z-index: 30;
     }
 
     .particle {
@@ -46,36 +53,43 @@
       bottom: -40px;
       animation: floatUp linear forwards;
       user-select: none;
+      will-change: transform, opacity;
     }
 
     @keyframes floatUp {
       0% {
         transform: translateY(0) scale(0.8) rotate(0deg);
-        opacity: 0.9;
+        opacity: 1;
       }
       100% {
-        transform: translateY(-110dvh) scale(1.3) rotate(360deg);
+        transform: translateY(-110vh) scale(1.4) rotate(360deg);
         opacity: 0;
       }
     }
 
-    .envelope-wrapper {
-      z-index: 10;
-      text-align: center;
+    .start-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: transform 0.5s ease, opacity 0.5s ease;
+      transition: transform 0.5s ease, opacity 0.4s ease;
     }
 
-    .envelope-wrapper.hidden {
+    .start-wrapper.hidden {
       opacity: 0;
-      transform: scale(0.5);
+      transform: translate(-50%, -50%) scale(0.6);
       pointer-events: none;
-      position: absolute;
     }
 
     .gift-icon {
-      font-size: 90px;
-      display: inline-block;
+      font-size: 88px;
+      line-height: 1;
       animation: pulse 1.6s infinite ease-in-out;
       filter: drop-shadow(0 10px 20px rgba(214, 51, 108, 0.3));
     }
@@ -86,19 +100,76 @@
     }
 
     .tap-hint {
-      margin-top: 16px;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 10px 22px;
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 12px 26px;
       border-radius: 30px;
       font-weight: 600;
       font-size: 16px;
+      white-space: nowrap;
       color: #d6336c;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 6px 20px rgba(214, 51, 108, 0.18);
+    }
+
+    .heart-draw-wrapper {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.6s ease;
+    }
+
+    .heart-draw-wrapper.active {
+      opacity: 1;
+    }
+
+    .heart-draw-wrapper.fade-out {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    .heart-svg {
+      width: 210px;
+      height: 210px;
+      overflow: visible;
+      filter: drop-shadow(0 10px 25px rgba(214, 51, 108, 0.45));
+    }
+
+    .heart-path {
+      fill: rgba(255, 77, 109, 0);
+      stroke: #ff2a5f;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 320;
+      stroke-dashoffset: 320;
+      transition: fill 0.6s ease;
+    }
+
+    .heart-draw-wrapper.active .heart-path {
+      animation: drawHeart 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .heart-draw-wrapper.filled .heart-path {
+      fill: rgba(255, 77, 109, 0.85);
+    }
+
+    @keyframes drawHeart {
+      0% {
+        stroke-dashoffset: 320;
+      }
+      100% {
+        stroke-dashoffset: 0;
+      }
     }
 
     .card {
+      position: relative;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       width: 88%;
@@ -106,12 +177,12 @@
       padding: 36px 24px;
       border-radius: 28px;
       text-align: center;
-      box-shadow: 0 20px 40px rgba(214, 51, 108, 0.2);
-      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 40px rgba(214, 51, 108, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.95);
       opacity: 0;
-      transform: translateY(30px) scale(0.95);
+      transform: translateY(35px) scale(0.92);
       pointer-events: none;
-      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card.visible {
@@ -139,7 +210,7 @@
       background: linear-gradient(135deg, #ff4d6d, #d6336c);
       color: white;
       border: none;
-      padding: 14px 28px;
+      padding: 15px 30px;
       font-size: 16px;
       font-weight: 600;
       border-radius: 50px;
@@ -149,7 +220,7 @@
     }
 
     .love-btn:active {
-      transform: scale(0.94);
+      transform: scale(0.93);
     }
   </style>
 </head>
@@ -157,9 +228,15 @@
 
   <div id="particles"></div>
 
-  <div class="envelope-wrapper" id="envelope" onclick="openCard()">
+  <div class="start-wrapper" id="startScreen">
     <div class="gift-icon">💌</div>
     <div class="tap-hint">Для Алины ✨</div>
+  </div>
+
+  <div class="heart-draw-wrapper" id="heartDraw">
+    <svg class="heart-svg" viewBox="0 0 100 100">
+      <path class="heart-path" d="M 50,86 C 50,86 12,62 12,35 C 12,21 23,12 35,12 C 43,12 48,17 50,22 C 52,17 57,12 65,12 C 77,12 88,21 88,35 C 88,62 50,86 50,86 Z" />
+    </svg>
   </div>
 
   <div class="card" id="card">
@@ -167,47 +244,85 @@
     <p>
       с днем рождения солнышко мое любимое💘
     </p>
-    <button class="love-btn" onclick="burstHearts(18)">Отправить сердечки 💕</button>
+    <button type="button" class="love-btn" id="loveBtn">Отправить сердечки 💕</button>
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
     const particlesContainer = document.getElementById('particles');
     const emojis = ['💖', '🌸', '✨', '💕', '💘', '🌷'];
 
-    function createParticle(isBurst = false) {
+    function createParticle(isBurst) {
       const el = document.createElement('div');
       el.className = 'particle';
-      el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-      el.style.left = Math.random() * 100 + 'vw';
-      el.style.fontSize = (Math.random() * 16 + 18) + 'px';
-      const duration = isBurst ? (Math.random() * 2 + 2.5) : (Math.random() * 3 + 4);
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (Math.random() * 90 + 3) + '%';
+      el.style.fontSize = (Math.random() * 18 + 22) + 'px';
+      const duration = isBurst ? (Math.random() * 1.4 + 2.2) : (Math.random() * 2.5 + 3.5);
       el.style.animationDuration = duration + 's';
       particlesContainer.appendChild(el);
-      setTimeout(() => el.remove(), duration * 1000);
+      setTimeout(() => {
+        if (el.parentNode) el.remove();
+      }, duration * 1000);
     }
 
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => createParticle(false), i * 250);
+    }
     setInterval(() => createParticle(false), 600);
 
+    function haptic() {
+      try {
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred('medium');
+        }
+      } catch (e) {}
+    }
+
     function burstHearts(count) {
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('medium');
-      }
+      haptic();
       for (let i = 0; i < count; i++) {
-        setTimeout(() => createParticle(true), i * 60);
+        setTimeout(() => createParticle(true), i * 45);
       }
     }
 
-    function openCard() {
-      document.getElementById('envelope').classList.add('hidden');
+    const startScreen = document.getElementById('startScreen');
+    const heartDraw = document.getElementById('heartDraw');
+    const card = document.getElementById('card');
+    let opened = false;
+
+    startScreen.addEventListener('click', function() {
+      if (opened) return;
+      opened = true;
+      haptic();
+
+      startScreen.classList.add('hidden');
+
       setTimeout(() => {
-        document.getElementById('card').classList.add('visible');
-        burstHearts(25);
+        heartDraw.classList.add('active');
       }, 250);
-    }
+
+      setTimeout(() => {
+        heartDraw.classList.add('filled');
+        haptic();
+      }, 1900);
+
+      setTimeout(() => {
+        heartDraw.classList.add('fade-out');
+        card.classList.add('visible');
+        burstHearts(28);
+      }, 2500);
+    });
+
+    document.getElementById('loveBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      burstHearts(25);
+    });
   </script>
 </body>
 </html>
